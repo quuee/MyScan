@@ -8,28 +8,8 @@ import os
 
 from unet import UNet
 from dataset import DenoisingDataset
+from loss import WeightedL1Loss
 
-# 自定义加权 L1 损失函数
-def weighted_l1_loss(pred, target, foreground_weight=10.0, background_weight=1.0):
-    """
-    pred: 网络输出 [B, 3, H, W]，值范围 [0, 1]
-    target: 真实 clean 图 [B, 3, H, W]，值范围 [0, 1]
-    foreground_weight: 文字（暗区）权重
-    background_weight: 背景（亮区）权重
-    """
-    # 计算绝对误差
-    l1_loss = torch.abs(pred - target)  # [B, 3, H, W]
-
-    # 创建权重矩阵：文字区域权重高，背景权重低
-    weights = torch.where(
-        target < 0.2,           # 如果 target 像素 < 0.2 → 很可能是文字（黑）
-        foreground_weight,      # 高权重
-        background_weight       # 否则是背景 → 低权重
-    )
-
-    # 加权损失
-    weighted_loss = l1_loss * weights
-    return weighted_loss.mean()
 
 # 参数设置
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
@@ -40,7 +20,7 @@ IMG_SIZE = 512  # 统一分辨率
 
 noisy_dir = "./data/noisy"
 clean_dir = "./data/clean"
-model_save_path = "./checkpoints/unet_denoise_rgb.pth"
+model_save_path = "./checkpoints/unet_last.pth"
 
 # 数据集
 dataset = DenoisingDataset(noisy_dir, clean_dir, image_size=IMG_SIZE)
@@ -53,7 +33,9 @@ if len(dataset) == 0:
 # 模型
 model = UNet(in_channels=3, out_channels=3).to(DEVICE)
 optimizer = optim.Adam(model.parameters(), lr=LR)
-criterion = nn.L1Loss()  # 推荐用于图像重建
+# 损失函数替换
+# criterion = nn.L1Loss()  # 替换为加权损失
+criterion = WeightedL1Loss(text_weight=2.0, color_weight=1.8)
 
 # 训练
 model.train()
@@ -69,7 +51,7 @@ for epoch in range(EPOCHS):
             optimizer.zero_grad()
             outputs = model(noisy_batch)
 
-            loss = weighted_l1_loss(outputs, clean_batch, foreground_weight=10.0, background_weight=1.0)
+            loss = criterion(outputs, clean_batch)  # 自动计算加权损失
 
             loss.backward()
             optimizer.step()

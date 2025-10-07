@@ -13,7 +13,7 @@ from datetime import datetime
 
 from unet.denoiser import DocumentDenoiser
 
-input_image_path = './test_image/0018.jpg'
+input_image_path = './test_image/0060.jpg'
 output_dir = './output'
 os.makedirs(output_dir, exist_ok=True)
 
@@ -43,7 +43,7 @@ print(f"✅ 已保存：02_warped_{now}.jpg")
 
 
 denoiser = DocumentDenoiser(
-        model_path="./unet/checkpoints/unet_denoise_rgb.pth",
+        model_path="./unet/checkpoints/unet_last.pth",
         device="cpu"  # 或 "cpu"
     )
 denoise_res = denoiser.denoise(warped)

@@ -2,6 +2,7 @@ opencv-python
 ultralytics
 torch
 torchvision
-pillow
+tqdm
 numpy
 matplotlib
+pillow

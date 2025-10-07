@@ -6,7 +6,7 @@ from unet import UNet
 import os
 
 DEVICE = "cuda" if torch.cuda.is_available() else "cpu"
-MODEL_PATH = "./unet/checkpoints/unet_denoise_rgb.pth"
+MODEL_PATH = "./unet/checkpoints/unet_last.pth"
 IMAGE_SIZE = 512
 
 # 加载模型

@@ -16,11 +16,11 @@ from unet.denoiser import DocumentDenoiser
 model = YOLO('./yolov8/yolov8s-seg-document.pt')
 
 denoiser = DocumentDenoiser(
-        model_path="./unet/checkpoints/unet_denoise_rgb.pth",
+        model_path="./unet/checkpoints/unet_last.pth",
         device="cpu"  # 或 "cpu"
     )
 
-stream_url = "http://192.168.2.104:4747/video" # 手机ip相机
+stream_url = "http://192.168.2.5:4747/video" # 手机ip相机
 cap = cv2.VideoCapture(stream_url)
 
 output_dir = './output'
